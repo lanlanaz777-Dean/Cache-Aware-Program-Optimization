@@ -1,0 +1,36 @@
+CS2202 Course Project · P1–P4 材料清单
+
+先阅读 Project 目录里的课程题面，再按所选项目下载下面对应的包。实验环境使用 Linux x86-64。
+
+P1｜流水线感知编译器
+  下载 archlab-handout.tar。先解开外层归档，再解开其中的 sim.tar。
+  sim/misc/ 构建 yas（汇编器）和 yis（指令级模拟器）。
+  sim/pipe/ 构建 psim（五级流水线模拟器）。
+  使用环境已有的 gcc 做差分测试和 x86-64 对比。
+
+P2｜图像处理代码的缓存优化
+  下载 perflab-handout.tar。解压前先建立单独的目录，再用 tar -xf perflab-handout.tar -C <目录>。
+  kernels.c 含 rotate、smooth，原版 driver 用于正确性检查和计时。
+  下载 polybench-c-4.2.1-beta.tar.gz。deriche 在 medley/deriche/ 下，编译辅助源码在 utilities/。
+  使用已有的 gcc 和 objdump，自行安装 Valgrind。使用 valgrind --tool=cachegrind --cache-sim=yes 做缓存模拟。
+
+P3｜存储层次设计
+  下载 cachelab-handout.tar。包中有 Linux x86-64 的 csim-ref 和 traces/ 下的样例访存轨迹。
+  下载 polybench-c-4.2.1-beta.tar.gz，从其中选择 benchmark。
+  下载 cacti-master.tar.gz，解压后用 make 构建 CACTI，用于缓存面积与访问延迟估算。
+  自行安装 Valgrind。用 valgrind --tool=lackey --trace-mem=yes 采集轨迹，
+  并使用 valgrind --tool=cachegrind --cache-sim=yes 交叉检查缓存模拟结果。
+
+P4｜流水线设计
+  下载 archlab-handout.tar，与 P1 共用。解开其中的 sim.tar 后，
+  使用 yis、psim、sim/y86-code/ 的汇编示例和 sim/ptest/ 的回归测试。
+  模拟器使用指南 simguide.pdf 位于外层归档中。
+
+Ubuntu 环境准备
+  P1 / P4：make、flex、bison、libfl-dev、Perl。进入 sim/ 后可构建命令行版：
+    make -C misc CFLAGS='-Wall -O1 -g -fcommon' LCFLAGS='-O1 -fcommon'
+    make -C pipe psim GUIMODE= TKLIBS= TKINC= CFLAGS='-Wall -O2 -fcommon'
+  P2：原版 Performance Lab 驱动以 -m32 构建，需要 gcc-multilib 和 32 位 libc 开发库。
+  P2 / P3：缺 Valgrind 或 objdump 时可安装 valgrind 和 binutils。
+    sudo apt install valgrind binutils
+  P3：CACTI 的 make 需要 g++。课程服务器无 sudo 时，由实验环境管理员补齐缺少的依赖。
