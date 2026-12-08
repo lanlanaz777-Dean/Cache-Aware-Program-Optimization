@@ -1,0 +1,18 @@
+Smooth benchmark: original vs interior rolling column sums; original avg() on borders.
+GCC 13.3.0 -O2 -m32, valgrind-3.22.0. D1=32768,8,64; LL=8388608,16,64; source/destination are 64-byte aligned.
+Cache counts include all original/candidate kernel code including helpers. The independent RGB validator and harness are excluded.
+Native WSL2 timing: one pinned logical CPU, 11 paired samples with alternating run order, 2 warmups and 8 iterations per sample, milliseconds per image.
+
+SIZE 512
+original: Dr=16754198 D1mr=24576 Dw=4721159 D1mw=24578 D1miss=49154 D1rate=0.228886% Ir=51846208 DLmr=0 DLmw=24576 median_ms=1.616586 functions=naive_smooth,smooth
+native samples (ms): 1.66668, 1.53840, 1.58334, 1.56759, 1.63881, 1.61136, 1.63370, 1.63743, 1.65424, 1.60482, 1.61659
+sliding: Dr=6109997 D1mr=24579 Dw=2915783 D1mw=24580 D1miss=49159 D1rate=0.544651% Ir=16015722 DLmr=0 DLmw=24576 median_ms=0.529435 functions=avg,smooth
+native samples (ms): 0.55832, 0.48477, 0.55286, 0.48125, 0.52944, 0.52713, 0.50212, 0.52667, 0.54706, 0.56746, 0.57923
+
+SIZE 544
+original: Dr=18915446 D1mr=27744 Dw=5329575 D1mw=27746 D1miss=55490 D1rate=0.228872% Ir=58533376 DLmr=0 DLmw=27744 median_ms=1.809030 functions=naive_smooth,smooth
+native samples (ms): 1.80903, 1.74181, 1.79506, 1.79421, 1.92651, 1.78708, 2.02802, 1.81495, 1.85066, 1.86935, 1.75824
+sliding: Dr=6892269 D1mr=27747 Dw=3289511 D1mw=27748 D1miss=55495 D1rate=0.545042% Ir=18061226 DLmr=0 DLmw=27744 median_ms=0.614835 functions=avg,smooth
+native samples (ms): 0.73959, 0.61293, 0.59073, 0.57013, 0.75941, 0.61483, 0.68575, 0.62031, 0.62946, 0.60906, 0.57375
+
+Every pixel and channel validated for both versions at sizes 1,2,3,4,15,17,31,512,513,544. Original kernels.c unchanged.

@@ -1,0 +1,20 @@
+Smooth, scalar sliding vs four-lane integer SIMD. The SSE2 variants both use -O2 -m32 -msse2; single uses course flags -O2 -m32.
+Each paired round tests all three variants, cycling through all six permutations; 18 rounds, two warmups, eight timed calls per sample, pinned to one CPU. Times in ms/image. Cachegrind configuration A; kernel and helper functions only.
+512 single: median_ms=0.507354 D1miss=49159 D1rate=0.544651% D1mr=24579 D1mw=24580 Ir=16015722
+samples(ms): 0.480545, 0.493732, 0.543110, 0.549221, 0.597222, 0.547113, 0.501482, 0.499231, 0.503979, 0.522687, 0.541891, 0.566106, 0.501326, 0.497671, 0.487080, 0.516478, 0.510729, 0.497551
+512 single_sse2: median_ms=0.539094 D1miss=49157 D1rate=0.544629% D1mr=24578 D1mw=24579 Ir=16015722
+samples(ms): 0.610429, 0.571968, 0.568997, 0.563214, 0.498486, 0.544131, 0.587766, 0.548349, 0.493641, 0.497816, 0.534057, 0.492702, 0.489585, 0.493989, 0.491931, 0.504163, 0.551793, 0.572682
+512 four_lanes: median_ms=1.435361 D1miss=49158 D1rate=0.621113% D1mr=24579 D1mw=24579 Ir=30553793
+samples(ms): 1.438517, 1.414935, 1.447053, 1.410390, 1.458154, 1.422101, 1.404283, 1.417258, 1.452106, 1.414982, 1.509642, 1.562668, 1.402067, 1.410143, 1.465879, 1.474807, 1.443398, 1.432205
+512 SIMD vs single: faster in 0 of 18 rounds; median paired speedup=0.35547
+512 SIMD vs single_sse2: faster in 0 of 18 rounds; median paired speedup=0.36803
+544 single: median_ms=0.775116 D1miss=55495 D1rate=0.545042% D1mr=27747 D1mw=27748 Ir=18061226
+samples(ms): 0.543009, 0.645893, 0.729832, 0.648134, 0.616078, 0.796970, 0.731264, 0.755923, 0.767124, 0.851009, 0.640500, 0.907390, 0.839779, 0.962888, 0.915534, 1.026753, 1.016984, 0.783107
+544 single_sse2: median_ms=0.745122 D1miss=55493 D1rate=0.545023% D1mr=27746 D1mw=27747 Ir=18061226
+samples(ms): 0.637655, 0.642976, 0.750556, 0.697586, 0.599726, 0.791989, 0.806109, 0.632132, 0.674948, 0.904719, 0.604459, 0.825068, 0.735936, 1.200375, 1.110191, 0.739688, 1.103670, 0.816663
+544 four_lanes: median_ms=2.086662 D1miss=55494 D1rate=0.621940% D1mr=27747 D1mw=27747 Ir=34474081
+samples(ms): 1.744309, 1.696167, 2.178194, 1.792805, 1.751135, 1.981081, 1.814354, 1.995131, 2.651887, 2.331286, 1.961378, 1.823388, 2.290431, 2.754234, 2.341688, 2.590194, 3.094456, 2.471393
+544 SIMD vs single: faster in 0 of 18 rounds; median paired speedup=0.36328
+544 SIMD vs single_sse2: faster in 0 of 18 rounds; median paired speedup=0.36111
+Every RGB channel passed the independent scalar reference at 16 image sizes. SSE2 packed add instructions verified in disassembly.
+Counts aggregate smooth, naive_smooth and avg across every source file, including compiler-inlined memory copies attributed to string_fortified.h.

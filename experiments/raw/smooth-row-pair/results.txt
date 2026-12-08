@@ -1,0 +1,14 @@
+Smooth: one output row vs two output rows per sliding scan.
+GCC 13.3.0 -O2 -m32; valgrind-3.22.0; D1=32768,8,64; LL=8388608,16,64; input/output 64-byte aligned.
+Native timings in ms/image: pinned CPU, 21 pairs with alternating order, 2 warmups and 8 timed calls per sample. Kernel-only Cachegrind totals include called helpers.
+512 single: median_ms=0.509125 D1miss=49159 D1rate=0.544651% D1mr=24579 D1mw=24580 Dr=6109997 Dw=2915783 Ir=16015722 stream_lines=49152
+samples(ms) 0.49137, 0.51919, 0.49910, 0.49769, 0.49338, 0.50913, 0.48631, 0.48904, 0.51528, 0.51968, 0.57270, 0.51826, 0.56033, 0.49535, 0.48768, 0.48498, 0.61640, 0.48308, 0.54131, 0.53820, 0.56169
+512 pair: median_ms=0.672245 D1miss=49160 D1rate=0.501465% D1mr=24579 D1mw=24581 Dr=6885712 Dw=2917571 Ir=15488150 stream_lines=49152
+samples(ms) 0.71533, 0.69342, 0.70846, 0.67224, 0.69414, 0.68462, 0.66383, 0.78210, 0.66007, 0.66282, 0.69499, 0.68150, 0.65760, 0.65642, 0.64998, 0.65160, 0.67503, 0.71545, 0.65297, 0.66129, 0.65014
+512: pair faster in 0/21 pairs; median paired speedup 0.7503x
+544 single: median_ms=0.585629 D1miss=55495 D1rate=0.545042% D1mr=27747 D1mw=27748 Dr=6892269 Dw=3289511 Ir=18061226 stream_lines=55488
+samples(ms) 0.56695, 0.56683, 0.54802, 0.56470, 0.59914, 0.58563, 0.57306, 0.55601, 0.73082, 0.64181, 0.58078, 0.56132, 0.56886, 0.58302, 0.63765, 0.85013, 0.86715, 1.00387, 0.97680, 0.71557, 0.67990
+544 pair: median_ms=0.779993 D1miss=55496 D1rate=0.501768% D1mr=27747 D1mw=27749 Dr=7768688 Dw=3291411 Ir=17465862 stream_lines=55488
+samples(ms) 0.74747, 0.77597, 0.73720, 0.77641, 0.74861, 0.76140, 0.77999, 0.78521, 0.79071, 0.74895, 0.76843, 0.82285, 0.72638, 0.77909, 0.82818, 0.93664, 1.10721, 1.31198, 1.39599, 0.95697, 0.97192
+544: pair faster in 0/21 pairs; median paired speedup 0.7558x
+Both versions passed pixel-by-pixel RGB verification at 1,2,3,4,5,15,16,17,31,512,513,544. kernels.c unchanged.

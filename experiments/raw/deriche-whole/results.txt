@@ -1,0 +1,131 @@
+Deriche whole-kernel optimization (single CPU, GCC 13.3.0 -O2, default float, no fast-math).
+Rows: orig=original, row=fuse the forward/reverse sum per row, both=interleave the two directions, gN=process N independent rows together, pN=pack N rows into contiguous lanes before filtering.
+Columns: orig=original, number=process full column groups with reverse sum fused, pipeN=also compute the downward recurrence while producing horizontal results.
+SMALL 192x128: full-precision binary outputs verified for all 81 candidates. Preliminary ranking: 7 randomized rounds x 32 calls per sample.
+Finalists: 33 fresh randomized rounds x 64 calls per sample, 3 warmup calls. Median microseconds per whole kernel from CLOCK_MONOTONIC_RAW, CPU pinned to 0.
+MEDIUM 720x480: correctness and native timing for selected candidates, 13 rounds x 8 calls. Tail case 197x131 double: selected vs original output is byte-identical.
+The saved candidate has the regular PolyBench main. Kernel-only measurements exclude initialization and dumping. End-to-end adds process launch, allocation, initialization and full formatted output to a temporary WSL file; 41 interleaved samples.
+Winner for SMALL: p16_32
+SMALL finalists: variant median_us p25_us p75_us
+p16_32 97.7176 80.8010 125.8708
+p16_64 100.6477 78.2111 134.9945
+p4_64 108.3506 85.5992 144.3056
+p4_pipe8 109.7172 90.8826 140.1680
+g4_pipe8 113.8067 86.4018 130.8578
+g8_pipe8 114.2283 84.4664 131.0548
+p8_128 114.7701 79.6822 145.3169
+p16_4 116.6350 98.1524 153.6908
+p4_32 118.9147 80.1798 137.9012
+p8_pipe8 119.4016 93.0781 145.3951
+p16_pipe16 123.7847 93.6921 164.5737
+p8_8 125.4139 92.9643 147.2631
+row_16 182.0726 128.2016 210.1017
+orig_16 190.1290 140.9023 240.3555
+orig_orig 209.4780 164.6547 287.4631
+row_orig 213.9274 170.4765 273.4944
+MEDIUM selected: variant median_us
+orig_orig 2467.7809
+p16_32 1084.1751
+p16_64 1201.2278
+p4_64 1198.0800
+p4_pipe8 1194.4697
+SMALL end-to-end median_ms; Cachegrind config A kernel-source D1 read/write misses
+orig_orig 24.4214 ms; D1mr=58049 D1mw=55168
+p16_32 23.8640 ms; D1mr=5674 D1mw=3485
+SMALL screening: variant median_us
+p16_64 79.4461
+p8_8 81.7963
+p4_64 81.9775
+p8_pipe8 83.4174
+p16_32 85.8616
+g8_pipe8 86.0114
+g4_pipe8 86.2735
+p16_4 86.5165
+p8_128 86.5866
+p4_pipe8 86.7075
+p4_32 88.5044
+p16_pipe16 89.2935
+p16_pipe64 90.7207
+g4_8 90.7729
+g4_pipe64 91.3133
+p8_16 92.3330
+both_8 93.9974
+g8_8 94.0661
+g8_pipe64 94.4292
+p4_16 95.2182
+p4_8 95.2220
+g4_4 97.3844
+p16_pipe8 98.1350
+p8_4 98.3714
+g4_64 99.7600
+g4_pipe16 100.2594
+p4_128 100.9234
+g16_32 101.1232
+g8_128 101.3605
+p16_pipe32 102.3387
+g8_16 103.1482
+g8_32 103.3276
+p16_16 103.4357
+g16_128 103.9833
+p8_64 104.6316
+p8_pipe64 105.0377
+both_16 105.1800
+g8_64 105.4188
+g8_pipe16 105.5230
+row_pipe64 106.4887
+p16_128 106.8883
+p4_pipe64 108.6200
+p8_pipe32 108.6530
+g16_8 109.9005
+g16_4 112.6986
+g4_16 112.7813
+both_32 113.0110
+p4_pipe32 113.5957
+g8_pipe32 113.6713
+g16_16 114.4777
+p8_pipe16 114.7755
+p16_8 115.8356
+row_pipe16 116.1332
+both_128 116.1593
+p4_pipe16 116.2863
+g2_8 118.7556
+row_128 119.4827
+both_4 120.2516
+row_32 120.4038
+g4_32 122.0263
+g8_4 122.3947
+p4_4 123.6435
+both_64 124.9290
+g4_128 125.5175
+g4_pipe32 125.5864
+row_16 128.2714
+g16_64 129.2294
+p8_32 134.7230
+g2_4 137.2186
+row_64 137.9263
+g2_16 138.1623
+g2_64 139.0706
+row_8 139.1623
+orig_16 139.4898
+row_pipe32 139.5731
+row_4 148.8863
+row_orig 149.3678
+row_pipe8 152.0815
+g2_32 158.1559
+g2_128 181.7947
+orig_orig 203.6296
+
+Buffered-output test: each executable from start to exit, one CPU, original format redirected to a WSL temporary file; byte-identical to out_base.txt for every candidate. No fsync. Terminal output keeps the default buffering.
+13 random-order rounds for screening, then 41 independent rounds for the selected fast buffer and controls; per-process milliseconds.
+screen original 23.9733 ms
+screen fast 24.0428 ms
+screen original_buf64 6.9141 ms
+screen fast_buf8 6.5926 ms
+screen fast_buf32 6.3302 ms
+screen fast_buf64 6.5543 ms
+screen fast_buf128 6.4985 ms
+final original: median 24.0490 ms; IQR 22.1860..24.7831 ms
+final fast: median 23.3610 ms; IQR 21.8698..24.8963 ms
+final original_buf64: median 6.8975 ms; IQR 6.3192..7.1451 ms
+final fast_buf32: median 6.5056 ms; IQR 6.1953..6.8478 ms
+Delivered candidate uses 32 KiB when compiled with POLYBENCH_DUMP_ARRAYS and output is redirected. Whole-program median speedup over unmodified upstream: 3.697x.
